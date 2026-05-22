@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>ADMIN PANEL</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+
+body{
+background:#0f172a;
+color:white;
+font-family:sans-serif;
+}
+
+.glass{
+background:rgba(255,255,255,0.05);
+backdrop-filter:blur(20px);
+border:1px solid rgba(255,255,255,0.1);
+}
+
+input{
+width:100%;
+padding:15px;
+border:none;
+border-radius:15px;
+background:#1e293b;
+color:white;
+}
+
+</style>
+
+</head>
+<body class="p-6">
+
+<!-- LOGIN -->
+
+<div
+id="loginPage"
+class="max-w-md mx-auto glass p-10 rounded-[30px] mt-20">
+
+<h1 class="text-4xl font-black text-yellow-400 mb-8">
+
+🔐 ADMIN LOGIN
+
+</h1>
+
+<input
+type="password"
+id="adminPass"
+placeholder="รหัสผ่านแอดมิน">
+
+<button
+onclick="loginAdmin()"
+class="mt-5 w-full bg-green-500 py-4 rounded-2xl font-black">
+
+เข้าสู่ระบบ
+
+</button>
+
+<p
+id="loginError"
+class="text-red-400 mt-5 hidden">
+
+รหัสผ่านไม่ถูกต้อง
+
+</p>
+
+</div>
+
+<!-- ADMIN PANEL -->
+
+<div
+id="adminPanel"
+class="hidden">
+
+<div class="max-w-7xl mx-auto glass rounded-[30px] p-10">
+
+<div class="flex justify-between items-center mb-10">
+
+<h1 class="text-5xl font-black text-yellow-400">
+
+📊 ระบบแอดมิน
+
+</h1>
+
+<button
+onclick="logoutAdmin()"
+class="bg-red-500 px-6 py-3 rounded-2xl font-black">
+
+ออกจากระบบ
+
+</button>
+
+</div>
+
+<div class="grid md:grid-cols-2 gap-5 mb-10">
+
+<div class="bg-green-500/20 p-6 rounded-3xl">
+
+<h2 class="text-2xl font-black">
+
+✅ เข้าเรียน
+
+</h2>
+
+<p
+id="presentCount"
+class="text-5xl font-black mt-4">
+
+0
+
+</p>
+
+</div>
+
+<div class="bg-red-500/20 p-6 rounded-3xl">
+
+<h2 class="text-2xl font-black">
+
+⏰ สาย
+
+</h2>
+
+<p
+id="lateCount"
+class="text-5xl font-black mt-4">
+
+0
+
+</p>
+
+</div>
+
+</div>
+
+<div class="overflow-x-auto">
+
+<table class="w-full">
+
+<thead>
+
+<tr class="bg-yellow-400 text-black">
+
+<th class="p-5">ลำดับ</th>
+<th class="p-5">รหัส</th>
+<th class="p-5">ชื่อ</th>
+<th class="p-5">เวลา</th>
+<th class="p-5">สถานะ</th>
+<th class="p-5">วันที่</th>
+
+</tr>
+
+</thead>
+
+<tbody
+id="attendanceTable">
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+getFirestore,
+collection,
+getDocs
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+
+apiKey: "ใส่ API KEY",
+authDomain: "YOUR.firebaseapp.com",
+projectId: "YOUR PROJECT ID",
+storageBucket: "YOUR.appspot.com",
+messagingSenderId: "XXXX",
+appId: "XXXX"
+
+};
+
+const app =
+initializeApp(firebaseConfig);
+
+const db =
+getFirestore(app);
+
+window.loginAdmin = function(){
+
+const pass =
+document.getElementById("adminPass").value;
+
+if(pass === "1234"){
+
+document.getElementById("loginPage").classList.add("hidden");
+
+document.getElementById("adminPanel").classList.remove("hidden");
+
+loadData();
+
+}else{
+
+document.getElementById("loginError").classList.remove("hidden");
+
+}
+
+}
+
+window.logoutAdmin = function(){
+
+location.reload();
+
+}
+
+async function loadData(){
+
+const table =
+document.getElementById("attendanceTable");
+
+table.innerHTML = "";
+
+let present = 0;
+let late = 0;
+
+const querySnapshot =
+await getDocs(collection(db,"attendance"));
+
+let index = 1;
+
+querySnapshot.forEach((doc)=>{
+
+const data = doc.data();
+
+if(data.status === "เข้าเรียน"){
+present++;
+}
+
+if(data.status === "สาย"){
+late++;
+}
+
+table.innerHTML += `
+
+<tr class="border-b border-white/10">
+
+<td class="p-5">
+${index++}
+</td>
+
+<td class="p-5">
+${data.studentId}
+</td>
+
+<td class="p-5">
+${data.studentName}
+</td>
+
+<td class="p-5">
+${data.time}
+</td>
+
+<td class="p-5">
+
+<span class="
+px-4 py-2 rounded-xl font-bold
+${data.status === 'สาย'
+? 'bg-red-500'
+: 'bg-green-500'}
+">
+
+${data.status}
+
+</span>
+
+</td>
+
+<td class="p-5">
+${data.date}
+</td>
+
+</tr>
+
+`;
+
+});
+
+document.getElementById("presentCount").innerHTML = present;
+
+document.getElementById("lateCount").innerHTML = late;
+
+}
+
+</script>
+
+</body>
+</html>
